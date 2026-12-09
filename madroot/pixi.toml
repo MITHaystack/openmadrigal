@@ -1,0 +1,72 @@
+[workspace]
+channels = ["conda-forge"]
+name = "madroot"
+platforms = ["osx-64", "linux-64"]
+version = "0.1.0"
+
+[tasks]
+check-experiments = """
+test ! -f experiments/1998/mlh/20jan98/mil980120g.002 && 
+test ! -f experiments/1998/mlh/20jan98/mil980120g.002.hdf5 && 
+test ! -f experiments/1998/mlh/20jan98/mlh980120g.002.hdf5;
+"""
+
+configure = """
+"$MADROOT/.pixi/envs/default/bin/python" setPermissions.py;
+"$MADROOT/.pixi/envs/default/bin/python" configureSource.py;
+
+cd source;
+aclocal;
+autoconf;
+libtoolize;
+autoheader;
+automake --add-missing;
+./configure --prefix="$MADROOT";
+
+make clean;
+make;
+make check;
+make install;
+
+cd ..;
+"$MADROOT/.pixi/envs/default/bin/python" configureScripts.py;
+"""
+
+do-build = """
+"$MADROOT/.pixi/envs/default/bin/uv" pip install --no-build-isolation --no-deps --force-reinstall -e source/madpy;
+"""
+
+
+[dependencies]
+python = ">=3.10,<3.14"
+gxx = "*"
+gfortran = "*"
+automake = "*"
+autoconf = "*"
+libtool = "*"
+h5utils = "*"
+setuptools = "*"
+wheel = "*"
+cython = "*"
+numpy = "*"
+c-compiler = "*"
+cxx-compiler = "*"
+uv = "*"
+pip = "*"
+h5py = "*"
+scipy = "*"
+django = "*"
+matplotlib = "*"
+packaging = "*"
+madrigalweb = "*"
+pymap3d = "*"
+filelock = "*"
+netcdf4 = "<1.7.3"
+
+[pypi-dependencies]
+django-bootstrap-calendar = { path = "source/madpy/djangoMad/bootstrap_calendar", editable = false }
+svn = "*"
+setupext = "*"
+aacgmv2 = "*"
+py-purecrypt = "*"
+pymsis = "*"
